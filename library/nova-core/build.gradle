@@ -1,0 +1,4 @@
+dependencies {
+    // 응답 직렬화 옵션(@JsonInclude)용 어노테이션만 사용
+    api 'com.fasterxml.jackson.core:jackson-annotations'
+}

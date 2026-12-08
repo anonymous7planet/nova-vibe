@@ -1,0 +1,31 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / local data
+logs/
+*.log
+data/
+docker/data/
+
+# Local secrets (예시 .env.local 은 커밋, 실제 비밀값은 .env 로)
+.env
+*.env
+!docker/env/.env.local

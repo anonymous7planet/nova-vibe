@@ -1,0 +1,77 @@
+# ⚠️ 로컬 디버깅 편의상 서비스 포트(8081~8083)도 열어둠.
+#    서비스는 Gateway 헤더(X-Member-Uuid)를 믿으므로 운영에서는 gateway(8000)만 외부에 노출할 것.
+# 사용법 (프로젝트 루트에서):
+#   ./gradlew bootJar
+#   docker compose -f docker/compose/docker-compose.local.yml up -d --build
+name: nova-base
+
+x-common: &common
+  env_file: ../env/.env.local
+  restart: unless-stopped
+  networks: [nova-net]
+
+# 컨테이너 안에서 포트가 열렸는지로 기동 여부 확인 (이미지에 curl이 없어도 동작)
+x-health: &health
+  interval: 10s
+  timeout: 3s
+  retries: 12
+  start_period: 20s
+
+services:
+  nova-discovery-server:
+    <<: *common
+    build: ../../infra/nova-discovery-server
+    image: nova-base/discovery-server:local
+    ports: ["8761:8761"]
+    environment:
+      EUREKA_HOSTNAME: nova-discovery-server
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8761'"]
+
+  nova-config-server:
+    <<: *common
+    build: ../../infra/nova-config-server
+    image: nova-base/config-server:local
+    ports: ["8888:8888"]
+    depends_on:
+      nova-discovery-server: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8888'"]
+
+  nova-gateway-server:
+    <<: *common
+    build: ../../infra/nova-gateway-server
+    image: nova-base/gateway-server:local
+    ports: ["8000:8000"]
+    depends_on:
+      nova-config-server: { condition: service_healthy }
+
+  nova-auth-service:
+    <<: *common
+    build: ../../services/nova-auth-service
+    image: nova-base/auth-service:local
+    ports: ["8083:8083"]
+    depends_on:
+      nova-config-server: { condition: service_healthy }
+
+  nova-user-service:
+    <<: *common
+    build: ../../services/nova-user-service
+    image: nova-base/user-service:local
+    ports: ["8081:8081"]
+    depends_on:
+      nova-config-server: { condition: service_healthy }
+
+  nova-order-service:
+    <<: *common
+    build: ../../services/nova-order-service
+    image: nova-base/order-service:local
+    ports: ["8082:8082"]
+    depends_on:
+      nova-config-server: { condition: service_healthy }
+
+networks:
+  nova-net:
+    driver: bridge

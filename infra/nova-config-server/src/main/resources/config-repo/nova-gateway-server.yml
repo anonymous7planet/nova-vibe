@@ -1,0 +1,27 @@
+nova:
+  gateway:
+    # 토큰 없이 통과하는 경로 (그 외 /api/** 는 Authorization: Bearer 필수)
+    public-paths:
+      - /api/auth/signup
+      - /api/auth/login
+      - /api/auth/refresh
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # /internal/** 는 서비스 간 전용이므로 라우트를 만들지 않는다
+          routes:
+            - id: nova-auth-service
+              uri: lb://nova-auth-service
+              predicates:
+                - Path=/api/auth/**
+            - id: nova-user-service
+              uri: lb://nova-user-service
+              predicates:
+                - Path=/api/users/**
+            - id: nova-order-service
+              uri: lb://nova-order-service
+              predicates:
+                - Path=/api/orders/**

@@ -1,0 +1,9 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: nova-order-service
+  config:
+    # DB, Eureka, 로깅 등은 config server(config-repo/nova-order-service.yml)에서 받는다
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}

@@ -1,0 +1,6 @@
+dependencies {
+    api project(':library:nova-core')
+    api 'org.springframework.boot:spring-boot-starter-security'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    compileOnly 'org.springframework.boot:spring-boot-starter-webmvc'
+}

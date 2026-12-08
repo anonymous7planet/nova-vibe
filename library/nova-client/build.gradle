@@ -1,0 +1,6 @@
+dependencies {
+    api project(':library:nova-core')
+    api project(':library:nova-logging')
+    api 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    api 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
+}

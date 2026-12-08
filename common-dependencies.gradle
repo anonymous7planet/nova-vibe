@@ -1,0 +1,5 @@
+// infra / services 모듈 공통 의존성 (library 모듈에는 적용하지 않음)
+dependencies {
+    // === 공통 Spring Boot Starter ===
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+}

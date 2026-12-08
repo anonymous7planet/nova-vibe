@@ -1,0 +1,9 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: nova-auth-service
+  config:
+    # DB, JWT, Eureka, 로깅 등은 config server(config-repo/nova-auth-service.yml, application.yml)에서 받는다
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}

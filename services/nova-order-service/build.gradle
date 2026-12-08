@@ -1,0 +1,16 @@
+dependencies {
+    implementation project(':library:nova-core')
+    implementation project(':library:nova-web')
+    implementation project(':library:nova-persistence')
+    implementation project(':library:nova-logging')
+    implementation project(':library:nova-security')
+    implementation project(':library:nova-client')
+
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+
+    implementation 'org.springframework.boot:spring-boot-h2console'
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+}

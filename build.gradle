@@ -1,0 +1,82 @@
+plugins {
+    id 'org.springframework.boot' version '4.2.0' apply false // 로드만 하고 적용은 모듈별로
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+ext {
+    springBootVersion = '4.2.0'
+    springCloudVersion = '2026.0.0'
+}
+
+allprojects {
+    group = 'com.nova.anonymousplanet'
+    version = '0.0.1-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+// infra / library / services 는 폴더 역할만 하는 상위 프로젝트 → 실제 모듈(:infra:xxx)에만 설정 적용
+def moduleProjects = subprojects.findAll { it.path.count(':') == 2 }
+
+configure(moduleProjects) {
+    apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:${springBootVersion}"
+            mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+        }
+    }
+
+    configurations {
+        compileOnly {
+            extendsFrom annotationProcessor
+        }
+    }
+
+    dependencies {
+        // [Lombok] 전 모듈 공통
+        compileOnly 'org.projectlombok:lombok'
+        annotationProcessor 'org.projectlombok:lombok'
+        testCompileOnly 'org.projectlombok:lombok'
+        testAnnotationProcessor 'org.projectlombok:lombok'
+
+        // [Test] 공통 테스트 라이브러리
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs << '-parameters'
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+}
+
+// === Library: 실행 jar 없이 일반 jar로 배포되는 공통 라이브러리 ===
+configure(moduleProjects.findAll { it.path.startsWith(':library:') }) {
+    apply plugin: 'java-library'
+}
+
+// === Infra / Services: Spring Boot 실행 모듈 ===
+configure(moduleProjects.findAll { it.path.startsWith(':infra:') || it.path.startsWith(':services:') }) {
+    apply plugin: 'org.springframework.boot'
+    apply from: "${rootDir}/common-dependencies.gradle"
+
+    // Dockerfile에서 build/libs/*.jar 하나만 복사하도록 plain jar 비활성화
+    tasks.named('jar') {
+        enabled = false
+    }
+}

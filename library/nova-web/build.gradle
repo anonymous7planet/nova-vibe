@@ -1,0 +1,5 @@
+dependencies {
+    api project(':library:nova-core')
+    api 'org.springframework.boot:spring-boot-starter-webmvc'
+    api 'org.springframework.boot:spring-boot-starter-validation'
+}

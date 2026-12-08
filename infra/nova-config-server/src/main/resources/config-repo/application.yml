@@ -1,0 +1,35 @@
+# ============================================================
+# 모든 서비스 공통 설정 (config server가 각 서비스에 내려줌)
+# 서비스별 설정은 {spring.application.name}.yml 에 작성
+# ============================================================
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.value}
+
+nova:
+  jwt:
+    # HS256 서명 키 (Base64, 32바이트 이상). 로컬 개발용 기본값 → 운영에서는 반드시 JWT_SECRET 환경변수로 교체
+    secret: ${JWT_SECRET:bm92YS1sb2NhbC1kZXYtand0LXNlY3JldC1rZXktMzJieXRlcyEhIQ==}
+    issuer: nova-auth-service
+    access-token-validity: 30m
+    refresh-token-validity: 14d
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,refresh
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  pattern:
+    # nova-logging의 traceId를 모든 로그에 출력
+    level: "%5p [${spring.application.name:},%X{traceId:-}]"
+  level:
+    com.nova.anonymousplanet: DEBUG

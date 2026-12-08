@@ -1,0 +1,9 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: nova-user-service
+  config:
+    # DB, Eureka, 로깅 등은 config server(config-repo/nova-user-service.yml)에서 받는다
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
